@@ -24,6 +24,8 @@ from a standalone Rust binary — **no Python runs per request**.
 
 ### Schema-to-API engines — the direct comparison
 
+July 2026 sweep ([report](reports/report-2026-07.md)). Read the corrected headline below before quoting a ratio from this table.
+
 | Engine | Q1 RPS | p50 | p99 | Q3 (nested) | RAM | €/1M req | Errors |
 |--------|-------:|----:|----:|------------:|----:|---------:|--------|
 | **fraiseql-tv** | **6 550** | **6.0 ms** | **9.4 ms** | **3 207** | **12 MB** | **€0.008** | 0% |
@@ -31,10 +33,35 @@ from a standalone Rust binary — **no Python runs per request**.
 | postgraphile v5 | 2 099 | 18.2 ms | 39.4 ms | 1 177 | 127 MB | €0.025 | 0% |
 | hasura v2.49 CE | 1 060 | 37.5 ms | 53.9 ms | 820 | 133 MB | €0.050 | 0% |
 
-In its own category it is not close: **3.1× PostGraphile / 6.2× Hasura on Q1**, at a
-third-to-a-sixth of the latency, in ~11× less RAM, and its lead *widens* with nesting depth
-(no N+1 by construction). `-v` (JSONB composed on the fly) is the conservative variant;
-`-tv` (pre-materialized) buys read speed with storage + write-time refresh.
+**Corrected headline.** The "3.1× PostGraphile / 6.2× Hasura" this table once supported did not
+reproduce: PostGraphile and Hasura were not in their production configurations, and the
+July figures come from one rental. From the September 2026 sweeps
+([sweep 1](reports/hetzner-2026-07/bench-hetzner-2026-09-27-sweep1.md),
+[sweep 2](reports/hetzner-2026-07/bench-hetzner-2026-09-27-sweep2.md)); versions measured:
+FraiseQL 2.14.0, PostGraphile 5.0.3, Hasura v2.49.3-ce:
+
+> On small, warm, unauthenticated reads (at most 20 rows, against 10k users, 100k posts and
+> 500k comments; 40 concurrent clients; each engine capped at 2 vCPU), FraiseQL serving
+> on-the-fly JSONB views (`-v`, the same normalised tables the other engines read) was about
+> **2.5×** PostGraphile and Hasura on a flat list, and about **1.6–2×** with one level of
+> nested objects (one or two embedded objects per row), on one September 2026 rental. The
+> competitors were not yet in their production configurations, so these ratios are an upper
+> bound. Between rentals of the same instance type, Hasura's results varied by up to 2.7×;
+> FraiseQL's varied by 1.1–1.5×.
+>
+> Writes are slower: on single-row updates FraiseQL does about 1,000 per second, about
+> **0.6×** Hasura (1,610) and **0.35×** PostGraphile (2,840). On a write followed by a
+> consistent read, FraiseQL is level with Hasura (about 990 against 965 per second) and
+> **0.77×** PostGraphile, because a mutation's cascade returns the affected data in the same
+> request.
+>
+> Reading precomputed tables (`-tv`) is a different read model. Hasura and PostGraphile were
+> not given an equivalent, so `-tv` numbers are reported separately: up to about 1.8× more
+> with one level of nested objects, at a cost of 3–4.5× storage. Its single-row update rate
+> matches `-v` (1,060 against 1,049 per second).
+
+RAM and €/1M comparisons are withdrawn until PostgreSQL's CPU and storage are charged to each
+engine.
 
 ### Reference points — hand-written servers
 

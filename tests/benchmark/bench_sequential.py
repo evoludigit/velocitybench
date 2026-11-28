@@ -4249,9 +4249,9 @@ def format_report(
         "- **Same-run rule**: every number below comes from one sequential sweep on one "
         "host. Compare rows within this report only — never across reports or hardware.",
         "- **Q1 honesty note**: Q1 is a flat 20-row SELECT — the scenario where a "
-        "schema-to-API engine has the least to offer over a hand-tuned endpoint, and "
-        "FraiseQL's position there is mid-pack. The architectural gap appears in nested "
-        "reads (Q2b, Q3), mutations (M1), and consistency cycles (MC1).",
+        "schema-to-API engine has the least to offer over a hand-tuned endpoint. Read "
+        "nested reads (Q2b, Q3), writes (M1) and write-plus-read cycles (MC1) from the "
+        "tables below, not from this note.",
         "- **Errors disqualify**: a row with a non-zero error count is reported but not "
         "comparable; publishable tables require 0% errors.",
         "",

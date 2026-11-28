@@ -138,7 +138,8 @@ def test_regenerated_report_contains_honesty_note(run_json):
     md = bench.regenerate_report_from_json(run_json)
     assert "## Reading These Numbers" in md
     assert "one sequential sweep" in md, "same-run rule"
-    assert "mid-pack" in md, "Q1 honesty note"
+    assert "Q1 is a flat 20-row SELECT" in md, "Q1 honesty note"
+    assert "architectural gap" not in md, "the note makes no claim its tables contradict"
 
 
 def test_regenerated_report_contains_mc1_workflow_label(run_json):
